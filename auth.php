@@ -251,7 +251,6 @@ class Auth {
 		if (is_object($storage) && is_a($storage,'DB\Cursor')) {
 			$this->storage=$storage->dbtype();
 			$this->mapper=$storage;
-			unset($ref);
 		}
 		else
 			$this->storage=$storage;

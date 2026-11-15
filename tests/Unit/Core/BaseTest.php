@@ -40,6 +40,18 @@ final class BaseTest extends TestCase
         $this->assertNull($this->f3->get('todrop'));
     }
 
+    public function testClearDoesNotEvaluateKeyPayloads(): void
+    {
+        $this->f3->set('payload_probe', 'safe');
+        ob_start();
+        $this->f3->clear("x\necho 'INJECTED'; //");
+        $output = ob_get_clean();
+
+        $this->assertSame('', $output);
+        $this->assertSame('safe', $this->f3->get('payload_probe'));
+        $this->f3->clear('payload_probe');
+    }
+
     public function testHashIsDeterministic(): void
     {
         $a = $this->f3->hash('hello');

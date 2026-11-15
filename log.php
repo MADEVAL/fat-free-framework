@@ -29,7 +29,7 @@ class Log {
 
 	/**
 	*	Write specified text to log file
-	*	@return string
+	*	@return void
 	*	@param $text string
 	*	@param $format string
 	**/

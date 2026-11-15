@@ -891,7 +891,7 @@ final class BaseFullCoverageTest extends TestCase
         try {
             // die=false so the function returns normally after header()/status().
             $f3->reroute('/cov-port', false, false);
-            $this->assertTrue(true); // reached here without crashing
+            $this->assertSame(302, http_response_code());
         } finally {
             $f3->set('PORT',      $prevPort);
             $f3->set('CLI',       $prevCli);
@@ -916,7 +916,7 @@ final class BaseFullCoverageTest extends TestCase
         try {
             // 'relative-path' has no leading '/' and no scheme: '/' gets prepended.
             $f3->reroute('relative-path', false, false);
-            $this->assertTrue(true);
+            $this->assertSame(302, http_response_code());
         } finally {
             $f3->set('CLI',       $prevCli);
             $f3->set('ONREROUTE', $prevOnrr);
@@ -1488,10 +1488,23 @@ final class BaseFullCoverageTest extends TestCase
 
     public function testClearCacheKey(): void
     {
-        // clear('CACHE') calls $cache->reset().  With no backend loaded, reset() returns
-        // false safely without crashing.
-        $this->f3->clear('CACHE');
-        $this->assertTrue(true);
+        $f3      = $this->f3;
+        $dir     = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'f3clear-' . uniqid() . DIRECTORY_SEPARATOR;
+        $prev    = $f3->get('CACHE');
+        mkdir($dir, 0777, true);
+        $cache = \Cache::instance();
+        try {
+            $f3->set('CACHE', 'folder=' . $dir);
+            $cache->set('cov-clear', 'value', 60);
+            $this->assertSame('value', $cache->get('cov-clear'));
+            // clear('CACHE') calls $cache->reset() and wipes the backend.
+            $f3->clear('CACHE');
+            $this->assertFalse($cache->get('cov-clear'));
+        } finally {
+            $f3->set('CACHE', $prev);
+            foreach (glob($dir . '*') ?: [] as $file) { @unlink($file); }
+            @rmdir($dir);
+        }
     }
 
     public function testClearCookieKey(): void
@@ -1516,7 +1529,8 @@ final class BaseFullCoverageTest extends TestCase
         }
         try {
             $f3->clear('SESSION');
-            $this->assertTrue(true); // no crash
+            $this->assertSame(PHP_SESSION_NONE, session_status());
+            $this->assertEmpty($_SESSION ?? []);
         } finally {
             // Session was destroyed; ensure a clean state.
             if (session_status() === PHP_SESSION_ACTIVE) {

@@ -283,13 +283,14 @@ class SQL {
 
 	/**
 	*	Return SQL profiler results (or disable logging)
-	*	@return string
+	*	@return string|FALSE
 	*	@param $flag bool
 	**/
 	function log($flag=TRUE) {
 		if ($flag)
 			return $this->log;
 		$this->log=FALSE;
+		return FALSE;
 	}
 
 	/**

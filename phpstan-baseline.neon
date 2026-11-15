@@ -1,0 +1,853 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Binary operation "%%" between non\-empty\-string and 5 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: audit.php
+
+		-
+			message: '#^Binary operation "\+" between non\-empty\-string and \(float\|int\) results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: audit.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: auth.php
+
+		-
+			message: '#^Comparison operation "\>" between 3 and 2 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Comparison operation "\>\=" between 1 and 0 is always true\.$#'
+			identifier: greaterOrEqual.alwaysTrue
+			count: 4
+			path: base.php
+
+		-
+			message: '#^Method Base\:\:__set\(\) with return type void returns mixed but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Method Base\:\:map\(\) should return null but empty return statement found\.$#'
+			identifier: return.empty
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Method Base\:\:map\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Method Base\:\:redirect\(\) should return null but empty return statement found\.$#'
+			identifier: return.empty
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Method Base\:\:redirect\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Method Base\:\:reroute\(\) should return null but empty return statement found\.$#'
+			identifier: return.empty
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Method Base\:\:reroute\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: base.php
+
+		-
+			message: '#^Method Base\:\:route\(\) should return null but empty return statement found\.$#'
+			identifier: return.empty
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Method Base\:\:route\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: base.php
+
+		-
+			message: '#^PHPDoc tag @property for property Base\:\:\$CONTAINER contains unknown class Psr\\Container\\ContainerInterface\.$#'
+			identifier: class.notFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^PHPDoc tag @property for property Base\:\:\$UNLOAD contains unknown class callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(\$args array\)\: Unexpected token "\$args", expected type at offset 85 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function set_error_handler expects \(callable\(int, string, string, int\)\: bool\)\|null, Closure\(mixed, mixed, mixed, mixed\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Parameter \#1 \$microseconds of function usleep expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strlen expects string, \(float\|int\<min, \-1\>\|int\<1, max\>\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Parameter \#2 \$timestamp of function gmdate expects int\|null, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$css might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$currency_symbol in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$decimal_point in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$file might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$frac_digits in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$hash might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: base.php
+
+		-
+			message: '#^Variable \$int_curr_symbol in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$mod in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$mod might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$negative_sign in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$pos in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$positive_sign in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$prop in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$prop might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: base.php
+
+		-
+			message: '#^Variable \$thousands_sep in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Variable \$type in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: base.php
+
+		-
+			message: '#^Method Cache\:\:clear\(\) should return bool but empty return statement found\.$#'
+			identifier: return.empty
+			count: 1
+			path: base/Cache.php
+
+		-
+			message: '#^Method Prefab\:\:instance\(\) should return static\(Prefab\) but returns object\.$#'
+			identifier: return.type
+			count: 1
+			path: base/Prefab.php
+
+		-
+			message: '#^Variable \$esc might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: base/Preview.php
+
+		-
+			message: '#^Method Basket\:\:clear\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: basket.php
+
+		-
+			message: '#^Method Basket\:\:copyfrom\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: basket.php
+
+		-
+			message: '#^Method Basket\:\:copyto\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: basket.php
+
+		-
+			message: '#^Method Basket\:\:drop\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: basket.php
+
+		-
+			message: '#^Method Basket\:\:reset\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: basket.php
+
+		-
+			message: '#^Method CLI\\Agent\:\:fetch\(\) should return bool\|null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: cli/ws.php
+
+		-
+			message: '#^Method CLI\\WS\:\:alloc\(\) should return null but empty return statement found\.$#'
+			identifier: return.empty
+			count: 3
+			path: cli/ws.php
+
+		-
+			message: '#^Method CLI\\WS\:\:alloc\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: cli/ws.php
+
+		-
+			message: '#^Method CLI\\WS\:\:close\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: cli/ws.php
+
+		-
+			message: '#^Parameter \#5 \$microseconds of function stream_select expects int\|null, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: cli/ws.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:aftererase\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:afterinsert\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:aftersave\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:afterupdate\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:beforeerase\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:beforeinsert\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:beforesave\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:beforeupdate\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:onerase\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:oninsert\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:onload\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:onsave\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:onupdate\(\) has invalid return type DB\\callback\.$#'
+			identifier: class.notFound
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Method DB\\Cursor\:\:reset\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/cursor.php
+
+		-
+			message: '#^Comparison operation "\>\=" between 1 and 0 is always true\.$#'
+			identifier: greaterOrEqual.alwaysTrue
+			count: 1
+			path: db/jig.php
+
+		-
+			message: '#^Method DB\\Jig\:\:drop\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 3
+			path: db/jig.php
+
+		-
+			message: '#^Method DB\\Jig\:\:jot\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: db/jig.php
+
+		-
+			message: '#^Variable \$data might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: db/jig.php
+
+		-
+			message: '#^Variable \$out might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: db/jig.php
+
+		-
+			message: '#^Method DB\\Jig\\Mapper\:\:clear\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: db/jig/mapper.php
+
+		-
+			message: '#^Method DB\\Jig\\Mapper\:\:copyfrom\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/jig/mapper.php
+
+		-
+			message: '#^Method DB\\Jig\\Mapper\:\:copyto\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/jig/mapper.php
+
+		-
+			message: '#^Method DB\\Jig\\Mapper\:\:find\(\) should return array\<static\(DB\\Jig\\Mapper\)\>\|false but returns list\<object\>\.$#'
+			identifier: return.type
+			count: 1
+			path: db/jig/mapper.php
+
+		-
+			message: '#^Method DB\\Jig\\Mapper\:\:reset\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/jig/mapper.php
+
+		-
+			message: '#^Variable \$col might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: db/jig/mapper.php
+
+		-
+			message: '#^Variable \$hash might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: db/jig/mapper.php
+
+		-
+			message: '#^Variable \$keys might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: db/jig/mapper.php
+
+		-
+			message: '#^Variable \$prev_i might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: db/jig/mapper.php
+
+		-
+			message: '#^Variable \$vals might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: db/jig/mapper.php
+
+		-
+			message: '#^Parameter \#1 \$num of function round expects float\|int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: db/mongo.php
+
+		-
+			message: '#^Call to an undefined method DB\\Mongo\:\:selectcollection\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: db/mongo/mapper.php
+
+		-
+			message: '#^Method DB\\Mongo\\Mapper\:\:clear\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/mongo/mapper.php
+
+		-
+			message: '#^Method DB\\Mongo\\Mapper\:\:copyfrom\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/mongo/mapper.php
+
+		-
+			message: '#^Method DB\\Mongo\\Mapper\:\:copyto\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/mongo/mapper.php
+
+		-
+			message: '#^Method DB\\Mongo\\Mapper\:\:reset\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/mongo/mapper.php
+
+		-
+			message: '#^Loose comparison using \=\= between int and ''float'' will always evaluate to false\.$#'
+			identifier: equal.alwaysFalse
+			count: 1
+			path: db/sql.php
+
+		-
+			message: '#^Method DB\\SQL\:\:type\(\) should return int but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: db/sql.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: db/sql.php
+
+		-
+			message: '#^Variable \$hash might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: db/sql.php
+
+		-
+			message: '#^Method DB\\SQL\\Mapper\:\:clear\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: db/sql/mapper.php
+
+		-
+			message: '#^Method DB\\SQL\\Mapper\:\:copyfrom\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/sql/mapper.php
+
+		-
+			message: '#^Method DB\\SQL\\Mapper\:\:copyto\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/sql/mapper.php
+
+		-
+			message: '#^Method DB\\SQL\\Mapper\:\:reset\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: db/sql/mapper.php
+
+		-
+			message: '#^Return type \(static\(DB\\SQL\\Mapper\)\) of method DB\\SQL\\Mapper\:\:insert\(\) should be compatible with return type \(array\) of method DB\\Cursor\:\:insert\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: db/sql/mapper.php
+
+		-
+			message: '#^Return type \(static\(DB\\SQL\\Mapper\)\) of method DB\\SQL\\Mapper\:\:update\(\) should be compatible with return type \(array\) of method DB\\Cursor\:\:update\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: db/sql/mapper.php
+
+		-
+			message: '#^Variable \$order might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: db/sql/mapper.php
+
+		-
+			message: '#^Method Image\:\:__construct\(\) with return type void returns object\|false but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: image.php
+
+		-
+			message: '#^Method Image\:\:render\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: image.php
+
+		-
+			message: '#^Parameter \#1 \$width of function imagecreatetruecolor expects int\<1, max\>, float given\.$#'
+			identifier: argument.type
+			count: 3
+			path: image.php
+
+		-
+			message: '#^Parameter \#10 \$src_height of function imagecopyresampled expects int, float given\.$#'
+			identifier: argument.type
+			count: 2
+			path: image.php
+
+		-
+			message: '#^Parameter \#2 \$height of function imagecreatetruecolor expects int\<1, max\>, float given\.$#'
+			identifier: argument.type
+			count: 3
+			path: image.php
+
+		-
+			message: '#^Parameter \#3 \$dst_x of function imagecopy expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: image.php
+
+		-
+			message: '#^Parameter \#3 \$dst_x of function imagecopyresampled expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: image.php
+
+		-
+			message: '#^Parameter \#4 \$dst_y of function imagecopy expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: image.php
+
+		-
+			message: '#^Parameter \#4 \$dst_y of function imagecopyresampled expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: image.php
+
+		-
+			message: '#^Parameter \#4 \$x of function imagettftext expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: image.php
+
+		-
+			message: '#^Parameter \#5 \$src_x of function imagecopyresampled expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: image.php
+
+		-
+			message: '#^Parameter \#5 \$y of function imagettftext expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: image.php
+
+		-
+			message: '#^Parameter \#6 \$src_y of function imagecopyresampled expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: image.php
+
+		-
+			message: '#^Parameter \#7 \$dst_width of function imagecopyresampled expects int, float given\.$#'
+			identifier: argument.type
+			count: 2
+			path: image.php
+
+		-
+			message: '#^Parameter \#8 \$dst_height of function imagecopyresampled expects int, float given\.$#'
+			identifier: argument.type
+			count: 2
+			path: image.php
+
+		-
+			message: '#^Parameter \#9 \$src_width of function imagecopyresampled expects int, float given\.$#'
+			identifier: argument.type
+			count: 2
+			path: image.php
+
+		-
+			message: '#^Method Log\:\:erase\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: log.php
+
+		-
+			message: '#^Method Magic\:\:__set\(\) with return type void returns mixed but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: magic.php
+
+		-
+			message: '#^Method Magic\:\:offsetunset\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: magic.php
+
+		-
+			message: '#^Offset 2 on non\-empty\-array\<string\> in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.offset
+			count: 1
+			path: markdown.php
+
+		-
+			message: '#^Offset 6 on array\{string, string, string, string, string, string, string\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: markdown.php
+
+		-
+			message: '#^Method Matrix\:\:transpose\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: matrix.php
+
+		-
+			message: '#^Method Session\:\:clear\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: session.php
+
+		-
+			message: '#^Offset ''stamp'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: session.php
+
+		-
+			message: '#^Method SMTP\:\:attach\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: smtp.php
+
+		-
+			message: '#^Method SMTP\:\:clear\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: smtp.php
+
+		-
+			message: '#^Parameter \#4 \$timeout of function stream_socket_client expects float\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: smtp.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 3
+			path: smtp.php
+
+		-
+			message: '#^Call to function array_key_exists\(\) with string and array\{\} will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: template.php
+
+		-
+			message: '#^Method Template\:\:extend\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: template.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: template.php
+
+		-
+			message: '#^Return type \(array\) of method Template\:\:parse\(\) should be compatible with return type \(string\) of method Preview\:\:parse\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: template.php
+
+		-
+			message: '#^Method Test\:\:message\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: test.php
+
+		-
+			message: '#^Call to preg_quote\(\) is missing delimiter / to be effective\.$#'
+			identifier: argument.invalidPregQuote
+			count: 3
+			path: web.php
+
+		-
+			message: '#^Method Web\:\:subst\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: web.php
+
+		-
+			message: '#^Offset ''http_response_header'' on array\{url\: mixed, eol\: "\\r\\n", options\: mixed, ssl\: array\{verify_peer\: bool, verify_peer_name\: bool, cafile\?\: mixed, capath\?\: mixed\}, http_response_header\: list\<string\>, body\: string\|false\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: web.php
+
+		-
+			message: '#^Parameter \#1 \$microseconds of function usleep expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: web.php
+
+		-
+			message: '#^Parameter \#2 \$seconds of function stream_set_timeout expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: web.php
+
+		-
+			message: '#^Parameter &\$old by\-ref type of method Web\:\:subst\(\) expects array, array\|false given\.$#'
+			identifier: parameterByRef.type
+			count: 1
+			path: web.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 4
+			path: web.php
+
+		-
+			message: '#^Variable \$hash might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: web.php
+
+		-
+			message: '#^Access to an undefined property Base\:\:\$POST\.g\-recaptcha\-response\.$#'
+			identifier: property.notFound
+			count: 1
+			path: web/google/recaptcha.php
+
+		-
+			message: '#^Method Web\\OAuth2\:\:b64url\(\) should return array but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: web/oauth2.php
+
+		-
+			message: '#^Method Web\\OAuth2\:\:clear\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 2
+			path: web/oauth2.php
+
+		-
+			message: '#^Call to function is_string\(\) with array\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: web/openid.php
+
+		-
+			message: '#^Method Web\\OpenID\:\:clear\(\) should return null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: web/openid.php

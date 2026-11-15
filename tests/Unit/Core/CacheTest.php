@@ -53,6 +53,29 @@ final class CacheTest extends TestCase
         $this->assertFalse($this->cache->get('k3'));
     }
 
+    public function testClearHandlesKeysWithSlashesAndBackslashes(): void
+    {
+        foreach (['a/b', 'a\\b', 'a/../b'] as $key) {
+            $this->cache->set($key, 'v-' . $key, 60);
+            $this->assertSame('v-' . $key, $this->cache->get($key));
+            $this->assertTrue($this->cache->clear($key));
+            $this->assertFalse($this->cache->get($key), 'Key not cleared: ' . $key);
+        }
+    }
+
+    public function testClearCannotEscapeCacheDirectory(): void
+    {
+        $sentinel = dirname($this->dir) . DIRECTORY_SEPARATOR . 'f3-outside-' . uniqid();
+        file_put_contents($sentinel, 'keep');
+        try {
+            $this->cache->set('../../' . basename($sentinel), 'v', 60);
+            $this->cache->clear('../../' . basename($sentinel));
+            $this->assertFileExists($sentinel);
+        } finally {
+            @unlink($sentinel);
+        }
+    }
+
     public function testResetWipesBackend(): void
     {
         $this->cache->set('k4', 'a', 60);

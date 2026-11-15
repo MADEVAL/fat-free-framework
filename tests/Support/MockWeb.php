@@ -29,6 +29,7 @@ final class MockWeb extends Web
         $this->queue[] = [
             'body'    => $body,
             'headers' => $headers,
+            'status'  => $status,
             'engine'  => 'mock',
             'cached'  => false,
             'error'   => null,

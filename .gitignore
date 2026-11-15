@@ -1,7 +1,10 @@
+# --- Local audit (not tracked) ---
+/AUDIT.md
+
 # --- Composer ---
 /vendor/
 composer.phar
-# Lock-file should be committed, but if you want to ignore it, uncomment the following line
+# Intentionally ignored: this is a reusable library; consumers resolve their own locked versions
 composer.lock
 
 # --- PHPUnit ---

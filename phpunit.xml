@@ -7,8 +7,10 @@
          displayDetailsOnTestsThatTriggerWarnings="true"
          displayDetailsOnTestsThatTriggerNotices="true"
          displayDetailsOnTestsThatTriggerDeprecations="true"
-         failOnWarning="false"
-         failOnDeprecation="false">
+         failOnWarning="true"
+         failOnDeprecation="true"
+         failOnRisky="true"
+         beStrictAboutTestsThatDoNotTestAnything="true">
     <testsuites>
         <testsuite name="unit">
             <directory>tests/Unit</directory>
@@ -18,18 +20,16 @@
         </testsuite>
     </testsuites>
     <source>
+        <!-- Cover the entire framework source tree; otherwise new/refactored
+             modules silently disappear from the coverage report. -->
         <include>
-            <file>base.php</file>
-            <file>web.php</file>
-            <file>utf.php</file>
-            <file>template.php</file>
-            <file>image.php</file>
-            <file>session.php</file>
-            <directory>db</directory>
+            <directory>.</directory>
         </include>
         <exclude>
             <directory>tests</directory>
             <directory>vendor</directory>
+            <directory>.phpunit.cache</directory>
+            <directory>coverage</directory>
         </exclude>
     </source>
     <php>

@@ -248,12 +248,13 @@ abstract class Cursor extends \Magic implements \IteratorAggregate {
 
 	/**
 	*	Delete current record
-	*	@return int|bool
+	*	@return int|bool|NULL
 	**/
 	function erase() {
 		$this->query=array_slice($this->query,0,$this->ptr,TRUE)+
 			array_slice($this->query,$this->ptr,NULL,TRUE);
 		$this->skip(0);
+		return NULL;
 	}
 
 	/**

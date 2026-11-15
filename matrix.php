@@ -80,7 +80,7 @@ class Matrix extends Prefab {
 
 	/**
 	*	Sort a multi-dimensional array variable on a specified column
-	*	@return bool
+	*	@return void
 	*	@param $var array
 	*	@param $col mixed
 	*	@param $order int
@@ -102,16 +102,19 @@ class Matrix extends Prefab {
 
 	/**
 	*	Change the key of a two-dimensional array element
-	*	@return NULL
+	*	@return void
 	*	@param $var array
 	*	@param $old string
 	*	@param $new string
 	**/
 	function changekey(array &$var,$old,$new) {
 		$keys=array_keys($var);
+		$pos=array_search($old,$keys);
+		if ($pos===FALSE)
+			return;
 		$vals=array_values($var);
-		$keys[array_search($old,$keys)]=$new;
-		$var=array_combine($keys,$vals);
+		$keys[$pos]=$new;
+		$var=array_combine($keys,$vals)?:$var;
 	}
 
 	/**
@@ -131,7 +134,7 @@ class Matrix extends Prefab {
 			$ref=date('w',strtotime(date('Y-m',$parts[0]).'-01'))+(7-$first)%7;
 			$out=[];
 			for ($i=0;$i<$days;++$i)
-				$out[floor(($ref+$i)/7)][($ref+$i)%7]=$i+1;
+				$out[(int)floor(($ref+$i)/7)][($ref+$i)%7]=$i+1;
 		}
 		return $out;
 	}

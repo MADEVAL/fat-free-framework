@@ -108,7 +108,10 @@ class Cache extends Prefab {
 			case 'memcached':
 				return $this->ref->delete($ndx);
 			case 'folder':
-				return @unlink($parts[1].$ndx);
+				// Keep the same normalisation as set()/exists(): keys with
+				// slashes are flattened into a single file name.
+				return @unlink($parts[1].
+					str_replace(['/','\\'],'',$ndx));
 		}
 		return FALSE;
 	}
@@ -175,7 +178,7 @@ class Cache extends Prefab {
 				if(!empty($password))
 					$this->ref->auth($password);
 				if(isset($db))
-					$this->ref->select($db);
+					$this->ref->select((int)$db);
 			}
 			elseif (preg_match('/^memcached=(.+)/',$dsn,$parts) &&
 				extension_loaded('memcached'))

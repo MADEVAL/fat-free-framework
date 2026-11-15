@@ -414,7 +414,7 @@ class Image {
 	**/
 	function captcha($font,$size=24,$len=5,
 		$key=NULL,$path='',$fg=0xFFFFFF,$bg=0x000000) {
-		if ((!$ssl=extension_loaded('openssl')) && ($len<4 || $len>13)) {
+		if ($len<4 || $len>13) {
             throw new \Exception(sprintf(self::E_Length,$len));
 		}
 		if (!function_exists('imagettftext')) {
@@ -424,8 +424,7 @@ class Image {
 		foreach ($fw->split($path?:$fw->UI.';./') as $dir)
 			if (is_file($path=realpath($dir.$font))) {
 				$seed=strtoupper(substr(
-					$ssl?bin2hex(openssl_random_pseudo_bytes($len)):uniqid(),
-					-$len));
+					bin2hex(random_bytes((int)ceil($len/2))),-$len));
 				$block=$size*3;
 				$tmp=[];
 				for ($i=0,$width=0,$height=0;$i<$len;++$i) {

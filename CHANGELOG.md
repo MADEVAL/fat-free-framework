@@ -1,5 +1,24 @@
 CHANGELOG
 
+Unreleased
+---
+*	fix: `base.php` - use `require_once` for extracted `base/*` classes; autoloading them before `base.php` no longer causes "Cannot redeclare class" fatals
+*	fix: `Base::mutex()` - bounded wait (`MUTEX_TTL`, default 300 s), re-entrant calls, stale-lock TTL independent of `max_execution_time`, guaranteed release via `finally`, no `fclose(false)`
+*	fix: `Base::write()` - atomic replace via sibling temp file + `rename()`; append semantics unchanged
+*	fix: `Cache::clear()` - normalise keys exactly like `set()`/`exists()` (slashes, backslashes, `..`)
+*	fix: session CSRF token generation - operator precedence bug removed; `SEED.random_bytes(16)` in all four session backends
+*	fix: `Image::captcha()` - `random_bytes()` instead of predictable `uniqid()` fallback
+*	security: `Web::request()` verifies TLS peers/hostnames by default (`verify_peer`, `verify_host`, `cafile`, `capath`)
+*	security: `Base::clear()` no longer uses `eval()`; `Base::unserialize()` accepts `$allowed_classes`
+*	fix: `DB\Mongo` - explicit `RuntimeException` when `mongodb/mongodb` is missing
+*	fix: `DB\Jig\Mapper::erase()` - removed unreachable filter-log branch (undefined `$keys`/`$vals`)
+*	fix: `Template` - removed `[]`-for-reading append-reference pattern
+*	fix: `Auth` - removed undefined `$ref` in constructor
+*	chore: `Bcrypt` - default cost raised 10 → 12 (existing hashes still verify; `needs_rehash()` flags old ones); salt generation uses `random_bytes()`
+*	chore: PHPStan level 5 with baseline, strict PHPUnit flags, full-tree coverage source, GitHub Actions CI, `.editorconfig`, `SECURITY.md`
+*	chore: Composer metadata - `GPL-3.0-or-later`, `mongodb/mongodb ^2.2`, `suggest` for optional extensions
+*	docs: README - `base/` deployment requirement, MongoDB runtime dependency, CI/quality gates
+
 3.9.2.3 (25.04.2026)
 ---
 *	refactor: split `base.php` - extracted `Registry`, `Prefab`, `Cache`, `View`, `Preview`, `ISO` into `base/*.php`; `base.php` reduced from 3 678 to 2 691 lines

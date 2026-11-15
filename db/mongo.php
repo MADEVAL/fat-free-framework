@@ -137,6 +137,11 @@ class Mongo {
 			$this->db->setprofilinglevel(2);
 		}
 		else {
+			if (!class_exists('\MongoDB\Client'))
+				throw new \RuntimeException(
+					'DB\Mongo requires the mongodb/mongodb library '.
+					'(and the mongodb extension). Install it with: '.
+					'composer require mongodb/mongodb');
 			$this->db=(new \MongoDB\Client($dsn,$options?:[]))->$dbname;
 			$this->db->command(['profile'=>2]);
 		}

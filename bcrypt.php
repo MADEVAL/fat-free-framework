@@ -31,9 +31,9 @@ class Bcrypt extends Prefab {
 		E_SaltArg='Salt must be at least 22 alphanumeric characters';
 	//@}
 
-	//! Default cost
+	//! Default cost (OWASP recommends 10+; 12 is a safer modern default)
 	const
-		COST=10;
+		COST=12;
 
 	/**
 	*	Generate bcrypt hash of string
@@ -52,13 +52,7 @@ class Bcrypt extends Prefab {
 		}
 		else {
 			$raw=16;
-			$iv='';
-			if (!$iv && extension_loaded('openssl'))
-				$iv=openssl_random_pseudo_bytes($raw);
-			if (!$iv)
-				for ($i=0;$i<$raw;++$i)
-					$iv.=chr(mt_rand(0,255));
-			$salt=str_replace('+','.',base64_encode($iv));
+			$salt=str_replace('+','.',base64_encode(random_bytes($raw)));
 		}
 		$salt=substr($salt,0,$len);
 		$hash=crypt($pw,sprintf('$2y$%02d$',$cost).$salt);

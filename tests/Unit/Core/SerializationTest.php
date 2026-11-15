@@ -33,6 +33,13 @@ final class SerializationTest extends TestCase
         $this->assertSame($data, $this->f3->unserialize($s));
     }
 
+    public function testUnserializeCanRejectObjects(): void
+    {
+        $s = $this->f3->serialize((object) ['x' => 1]);
+        $this->assertInstanceOf(\__PHP_Incomplete_Class::class, $this->f3->unserialize($s, false));
+        $this->assertInstanceOf(\stdClass::class, $this->f3->unserialize($s));
+    }
+
     public function testStringifyAssoc(): void
     {
         $out = $this->f3->stringify(['a' => 1, 'b' => 'x']);

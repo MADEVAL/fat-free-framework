@@ -382,8 +382,18 @@ class Web extends Prefab {
 				return strlen($line);
 			}
 		);
-		curl_setopt($curl,CURLOPT_SSL_VERIFYHOST,2);
-		curl_setopt($curl,CURLOPT_SSL_VERIFYPEER,FALSE);
+		// Secure by default: verify the peer certificate and hostname.
+		// Opt out explicitly (verify_peer/verify_host = FALSE) only for
+		// controlled environments; cafile/capath allow custom trust stores.
+		curl_setopt($curl,CURLOPT_SSL_VERIFYHOST,
+			isset($options['verify_host']) && !$options['verify_host']?0:2);
+		curl_setopt($curl,CURLOPT_SSL_VERIFYPEER,
+			array_key_exists('verify_peer',$options)?
+				(bool)$options['verify_peer']:TRUE);
+		if (isset($options['cafile']))
+			curl_setopt($curl,CURLOPT_CAINFO,$options['cafile']);
+		if (isset($options['capath']))
+			curl_setopt($curl,CURLOPT_CAPATH,$options['capath']);
 		ob_start();
 		curl_exec($curl);
 		$err=curl_error($curl);
@@ -428,8 +438,18 @@ class Web extends Prefab {
 				return $this->_socket($url,$options);
 		}
 		$options['header']=implode($eol,$options['header']);
+		$ssl=[
+			'verify_peer'=>array_key_exists('verify_peer',$options)?
+				(bool)$options['verify_peer']:TRUE,
+			'verify_peer_name'=>isset($options['verify_host'])?
+				(bool)$options['verify_host']:TRUE
+		];
+		if (isset($options['cafile']))
+			$ssl['cafile']=$options['cafile'];
+		if (isset($options['capath']))
+			$ssl['capath']=$options['capath'];
 		$body=@file_get_contents($url,FALSE,
-			stream_context_create(['http'=>$options]));
+			stream_context_create(['http'=>$options,'ssl'=>$ssl]));
 		if (PHP_VERSION_ID >= 80500)
 			$headers=http_get_last_response_headers() ?: [];
 		else {
@@ -659,7 +679,9 @@ class Web extends Prefab {
 			'header'=>$options['header'],
 			'follow_location'=>TRUE,
 			'max_redirects'=>20,
-			'ignore_errors'=>FALSE
+			'ignore_errors'=>FALSE,
+			'verify_peer'=>TRUE,
+			'verify_host'=>TRUE
 		];
 		$eol="\r\n";
 		if ($fw->CACHE &&

@@ -20,87 +20,89 @@
 
 */
 
-require __DIR__.'/base/Registry.php';
-require __DIR__.'/base/Prefab.php';
-require __DIR__.'/base/Cache.php';
-require __DIR__.'/base/View.php';
-require __DIR__.'/base/Preview.php';
-require __DIR__.'/base/ISO.php';
+// Use require_once: Composer's classmap may autoload any of these classes
+// before base.php is included, and a plain require would then redeclare it.
+require_once __DIR__.'/base/Registry.php';
+require_once __DIR__.'/base/Prefab.php';
+require_once __DIR__.'/base/Cache.php';
+require_once __DIR__.'/base/View.php';
+require_once __DIR__.'/base/Preview.php';
+require_once __DIR__.'/base/ISO.php';
 
 /**
- * @property string ALIAS
- * @property array ALIASES
- * @property string|array AUTOLOAD
- * @property bool|string CACHE
- * @property bool CASELESS
- * @property callable|\Prefab|\Psr\Container\ContainerInterface CONTAINER
- * @property array COOKIE
- * @property array GET
- * @property array POST
- * @property array REQUEST
- * @property array SESSION
- * @property array FILES
- * @property array SERVER
- * @property array ENV
- * @property array CORS
- * @property int DEBUG
- * @property array DIACRITICS
- * @property string DNSBL
- * @property array EMOJI
- * @property string ENCODING
- * @property bool ESCAPE
- * @property string EXEMPT
- * @property object EXCEPTION
- * @property string FALLBACK
- * @property array FORMATS
- * @property string FRAGMENT
- * @property bool HALT
- * @property bool HIGHLIGHT
- * @property array JAR
- * @property string LANGUAGE
- * @property string LOCALES
- * @property string|array LOGGABLE
- * @property string LOGS
- * @property mixed ONERROR
- * @property mixed ONREROUTE
- * @property string|null PACKAGE
- * @property array PARAMS
- * @property string PLUGINS
- * @property string PREFIX
- * @property string PREMAP
- * @property bool QUIET
- * @property bool RAW
- * @property array ROUTES
- * @property string SEED
- * @property string SERIALIZER
- * @property string TEMP
- * @property float TIME
- * @property bool REROUTE_TRAILING_SLASH
- * @property string TZ
- * @property string UI
- * @property callback UNLOAD
- * @property string UPLOADS
- * @property string URI
- * @property string VERB
- * @property string VERSION
- * @property string|null XFRAME
- * @property-read string AGENT
- * @property-read bool AJAX
- * @property-read string BASE
- * @property-read string BODY
- * @property-read bool CLI
- * @property-read array ERROR
- * @property-read array HEADERS
- * @property-read string HOST
- * @property-read string IP
- * @property-read string PATH
- * @property-read string PATTERN
- * @property-read int PORT
- * @property-read string QUERY
- * @property-read string REALM
- * @property-read string RESPONSE
- * @property-read string ROOT
- * @property-read string SCHEME
+ * @property string $ALIAS
+ * @property array $ALIASES
+ * @property string|array $AUTOLOAD
+ * @property bool|string $CACHE
+ * @property bool $CASELESS
+ * @property callable|\Prefab|\Psr\Container\ContainerInterface $CONTAINER
+ * @property array $COOKIE
+ * @property array $GET
+ * @property array $POST
+ * @property array $REQUEST
+ * @property array $SESSION
+ * @property array $FILES
+ * @property array $SERVER
+ * @property array $ENV
+ * @property array $CORS
+ * @property int $DEBUG
+ * @property array $DIACRITICS
+ * @property string $DNSBL
+ * @property array $EMOJI
+ * @property string $ENCODING
+ * @property bool $ESCAPE
+ * @property string $EXEMPT
+ * @property object $EXCEPTION
+ * @property string $FALLBACK
+ * @property array $FORMATS
+ * @property string $FRAGMENT
+ * @property bool $HALT
+ * @property bool $HIGHLIGHT
+ * @property array $JAR
+ * @property string $LANGUAGE
+ * @property string $LOCALES
+ * @property string|array $LOGGABLE
+ * @property string $LOGS
+ * @property mixed $ONERROR
+ * @property mixed $ONREROUTE
+ * @property string|null $PACKAGE
+ * @property array $PARAMS
+ * @property string $PLUGINS
+ * @property string $PREFIX
+ * @property string $PREMAP
+ * @property bool $QUIET
+ * @property bool $RAW
+ * @property array $ROUTES
+ * @property string $SEED
+ * @property string $SERIALIZER
+ * @property string $TEMP
+ * @property float $TIME
+ * @property bool $REROUTE_TRAILING_SLASH
+ * @property string $TZ
+ * @property string $UI
+ * @property callback $UNLOAD
+ * @property string $UPLOADS
+ * @property string $URI
+ * @property string $VERB
+ * @property string $VERSION
+ * @property string|null $XFRAME
+ * @property-read string $AGENT
+ * @property-read bool $AJAX
+ * @property-read string $BASE
+ * @property-read string $BODY
+ * @property-read bool $CLI
+ * @property-read array $ERROR
+ * @property-read array $HEADERS
+ * @property-read string $HOST
+ * @property-read string $IP
+ * @property-read string $PATH
+ * @property-read string $PATTERN
+ * @property-read int $PORT
+ * @property-read string $QUERY
+ * @property-read string $REALM
+ * @property-read string $RESPONSE
+ * @property-read string $ROOT
+ * @property-read string $SCHEME
  */
 //! Base structure
 final class Base extends Prefab implements ArrayAccess {
@@ -223,6 +225,45 @@ final class Base extends Prefab implements ArrayAccess {
 	private function cut($key) {
 		return preg_split('/\[\h*[\'"]?(.+?)[\'"]?\h*\]|(->)|\./',
 			$key,-1,PREG_SPLIT_NO_EMPTY|PREG_SPLIT_DELIM_CAPTURE);
+	}
+
+	/**
+	*	Unset hive key/array element/object property without eval()
+	*	@param $key string
+	**/
+	private function unsetKey($key) {
+		$parts=$this->cut($key);
+		if (!$parts)
+			return;
+		$var=&$this->hive;
+		$obj=FALSE;
+		$last=count($parts)-1;
+		foreach ($parts as $i=>$part) {
+			if ($part=='->') {
+				$obj=TRUE;
+				continue;
+			}
+			if ($i==$last) {
+				if ($obj) {
+					if (is_object($var) && property_exists($var,$part))
+						unset($var->$part);
+				}
+				elseif (is_array($var) && array_key_exists($part,$var))
+					unset($var[$part]);
+				return;
+			}
+			if ($obj) {
+				if (!is_object($var) || !property_exists($var,$part))
+					return;
+				$var=&$var->$part;
+				$obj=FALSE;
+			}
+			else {
+				if (!is_array($var) || !array_key_exists($part,$var))
+					return;
+				$var=&$var[$part];
+			}
+		}
 	}
 
 	/**
@@ -591,9 +632,7 @@ final class Base extends Prefab implements ArrayAccess {
 			// Reset global to default value
 			$this->hive[$parts[0]]=$this->init[$parts[0]];
 		else {
-			$val=preg_replace('/^(\$hive)/','$this->hive',
-				$this->compile('@hive.'.$key, FALSE));
-			eval('unset('.$val.');');
+			$this->unsetKey($key);
 			if ($parts[0]=='SESSION') {
 				session_commit();
 				session_start();
@@ -902,6 +941,8 @@ final class Base extends Prefab implements ArrayAccess {
 
 	/**
 	*	Generate 64bit/base36 hash
+	*	Non-cryptographic (truncated SHA-1, ~2^32 collision bound): suitable for
+	*	cache keys and identifiers, never for passwords, tokens or signatures.
 	*	@return string
 	*	@param $str
 	**/
@@ -1058,7 +1099,7 @@ final class Base extends Prefab implements ArrayAccess {
 								$mod,$matches,PREG_SET_ORDER);
 							$ord=['zero','one','two'];
 							foreach ($matches as $match) {
-								/** @var string $tag */
+								/** @var non-empty-string $tag */
 								/** @var string $data */
 								extract($match);
 								if (isset($ord[$args[$pos]]) &&
@@ -1296,13 +1337,15 @@ final class Base extends Prefab implements ArrayAccess {
 	*	Return PHP value derived from string
 	*	@return mixed
 	*	@param $arg mixed
+	*	@param $allowed_classes bool|array Passed to unserialize(); set FALSE
+	*	or an allow-list when the payload comes from an untrusted cache/session
 	**/
-	function unserialize($arg) {
+	function unserialize($arg,$allowed_classes=TRUE) {
 		switch (strtolower($this->hive['SERIALIZER'])) {
 			case 'igbinary':
 				return igbinary_unserialize($arg);
 			default:
-				return unserialize($arg);
+				return unserialize($arg,['allowed_classes'=>$allowed_classes]);
 		}
 	}
 
@@ -2208,33 +2251,50 @@ final class Base extends Prefab implements ArrayAccess {
 
 	/**
 	*	Create mutex, invoke callback then drop ownership when done
+	*	Re-entrant for the same process/ID; cross-process waits are bounded by
+	*	MUTEX_TTL (seconds, default 300) and stale locks older than that are
+	*	removed. Throws RuntimeException instead of waiting forever.
 	*	@return mixed
 	*	@param $id string
 	*	@param $func callback
 	*	@param $args mixed
 	**/
 	function mutex($id,$func,$args=NULL) {
-		if (!is_dir($tmp=$this->hive['TEMP']))
+		if (isset($this->locks[$id]))
+			// Re-entrant call from the process that already owns the mutex
+			return $this->call($func,$args);
+		$tmp=$this->hive['TEMP'];
+		if (!is_dir($tmp))
 			mkdir($tmp,self::MODE,TRUE);
-		// Use filesystem lock
-		if (is_file($lock=$tmp.
-			$this->hive['SEED'].'.'.$this->hash($id).'.lock') &&
-			filemtime($lock)+ini_get('max_execution_time')<microtime(TRUE))
-			// Stale lock
-			@unlink($lock);
-		while (!($handle=@fopen($lock,'x')) && !connection_aborted())
-			usleep(mt_rand(0,100));
+		$lock=$tmp.$this->hive['SEED'].'.'.$this->hash($id).'.lock';
+		$ttl=isset($this->hive['MUTEX_TTL'])?
+			max(1,(int)$this->hive['MUTEX_TTL']):300;
+		$deadline=microtime(TRUE)+$ttl;
+		while (TRUE) {
+			// Remove only genuinely stale locks (TTL, not max_execution_time,
+			// which is 0 in CLI and would make every lock look stale)
+			if (is_file($lock) && filemtime($lock)+$ttl<microtime(TRUE))
+				@unlink($lock);
+			if ($handle=@fopen($lock,'x'))
+				break;
+			if (microtime(TRUE)>$deadline)
+				throw new \RuntimeException('Unable to acquire mutex: '.$id);
+			usleep(random_int(1000,10000));
+		}
 		$this->locks[$id]=$lock;
-		$out=$this->call($func,$args);
-		fclose($handle);
-		@unlink($lock);
-		unset($this->locks[$id]);
-		return $out;
+		try {
+			return $this->call($func,$args);
+		}
+		finally {
+			fclose($handle);
+			@unlink($lock);
+			unset($this->locks[$id]);
+		}
 	}
 
 	/**
 	*	Read file (with option to apply Unix LF as standard line ending)
-	*	@return string
+	*	@return string|FALSE
 	*	@param $file string
 	*	@param $lf bool
 	**/
@@ -2257,7 +2317,21 @@ final class Base extends Prefab implements ArrayAccess {
 	*	@param $append bool
 	**/
 	function write($file,$data,$append=FALSE) {
-		return file_put_contents($file,$data,$this->hive['LOCK']|($append?FILE_APPEND:0));
+		if ($append)
+			return file_put_contents($file,$data,
+				$this->hive['LOCK']|FILE_APPEND);
+		// Non-append writes are staged in a sibling temp file and renamed into
+		// place, so readers never observe a truncated/partially written file.
+		$tmp=$file.'.'.bin2hex(random_bytes(8)).'.tmp';
+		if (($bytes=@file_put_contents($tmp,$data,$this->hive['LOCK']))===FALSE)
+			return FALSE;
+		if (!@rename($tmp,$file)) {
+			@unlink($tmp);
+			// Fallback for filesystems where rename-over-existing fails
+			// (e.g. a locked destination on Windows).
+			return file_put_contents($file,$data,$this->hive['LOCK']);
+		}
+		return $bytes;
 	}
 
 	/**
@@ -2312,7 +2386,7 @@ final class Base extends Prefab implements ArrayAccess {
 	**/
 	protected function autoload($class) {
 		$class=$this->fixslashes(ltrim($class,'\\'));
-		/** @var callable $func */
+		/** @var callable|null $func */
 		$func=NULL;
 		if (is_array($path=$this->hive['AUTOLOAD']) &&
 			isset($path[1]) && is_callable($path[1]))

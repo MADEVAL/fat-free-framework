@@ -293,15 +293,11 @@ class Markdown extends Prefab {
 				'(.+)/s',
 				function($expr) {
 					$tmp='';
-					if (isset($expr[4]))
-						$tmp.=$this->esc($expr[4]);
-					else {
-						if (isset($expr[1]))
-							$tmp.=$this->esc($expr[1]);
-						$tmp.=$expr[2];
-						if (isset($expr[3]))
-							$tmp.=$this->esc($expr[3]);
-					}
+					if (isset($expr[1]))
+						$tmp.=$this->esc($expr[1]);
+					$tmp.=$expr[2]??'';
+					if (isset($expr[3]))
+						$tmp.=$this->esc($expr[3]);
 					return $tmp;
 				},
 				$str

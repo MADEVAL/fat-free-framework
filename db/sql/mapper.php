@@ -224,7 +224,6 @@ class Mapper extends \DB\Cursor {
 			$args=isset($filter[1]) && is_array($filter[1])?
 				$filter[1]:
 				array_slice($filter,1,NULL,TRUE);
-			$args=is_array($args)?$args:[1=>$args];
 			list($filter)=$filter;
 		}
 		if ($filter)
@@ -236,7 +235,7 @@ class Mapper extends \DB\Cursor {
 						'/\b(\w+[._\-\w]*)\h*(HAVING.+|$)/i',
 						function($parts) use($db) {
 							return $db->quotekey($parts[1]).
-								(isset($parts[2])?(' '.$parts[2]):'');
+								' '.$parts[2];
 						},
 						$str
 					);
@@ -609,7 +608,6 @@ class Mapper extends \DB\Cursor {
 				$args=isset($filter[1]) && is_array($filter[1])?
 					$filter[1]:
 					array_slice($filter,1,NULL,TRUE);
-				$args=is_array($args)?$args:[1=>$args];
 				list($filter)=$filter;
 			}
 			return $this->db->

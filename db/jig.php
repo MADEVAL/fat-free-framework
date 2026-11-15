@@ -115,12 +115,13 @@ class Jig {
 	/**
 	*	Return profiler results (or disable logging)
 	*	@param $flag bool
-	*	@return string
+	*	@return string|FALSE
 	**/
 	function log($flag=TRUE) {
 		if ($flag)
 			return $this->log;
 		$this->log=FALSE;
+		return FALSE;
 	}
 
 	/**

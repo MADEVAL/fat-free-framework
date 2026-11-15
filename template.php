@@ -298,7 +298,8 @@ class Template extends Preview {
 				}
 				else {
 					// Start tag
-					$node=&$tree[][strtolower($match[3])];
+					$tree[]=[];
+					$node=&$tree[count($tree)-1][strtolower($match[3])];
 					$node=[];
 					if ($match[4]) {
 						// Process attributes

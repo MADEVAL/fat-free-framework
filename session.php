@@ -156,6 +156,7 @@ class Session extends Magic {
 	function stamp() {
 		if (!$this->sid)
 			session_start();
+		$data=NULL;
 		return $this->_cache->exists($this->sid.'.@',$data)?
 			$data['stamp']:FALSE;
 	}
@@ -192,11 +193,7 @@ class Session extends Magic {
 		register_shutdown_function('session_commit');
 		$fw=\Base::instance();
 		$headers=$fw->HEADERS;
-		$this->_csrf=$fw->hash($fw->SEED.
-			extension_loaded('openssl')?
-				implode(unpack('L',openssl_random_pseudo_bytes(4))):
-				mt_rand()
-			);
+		$this->_csrf=$fw->hash($fw->SEED.random_bytes(16));
 		if ($key)
 			$fw->$key=$this->_csrf;
 		$this->_agent=isset($headers['User-Agent'])?$headers['User-Agent']:'';

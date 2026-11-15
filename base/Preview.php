@@ -70,7 +70,7 @@ class Preview extends View {
 	*	Register or get (one specific or all) token filters
 	*	@param string $key
 	*	@param string|closure $func
-	*	@return array|closure|string
+	*	@return array|closure|string|void
 	*/
 	function filter($key=NULL,$func=NULL) {
 		if (!$key)
@@ -133,10 +133,15 @@ class Preview extends View {
 			return $data;
 		if ($persist) {
 			if (!is_dir($tmp=$fw->TEMP))
-				mkdir($tmp,Base::MODE,TRUE);
-			if (!is_file($this->file=($tmp.
-				$fw->SEED.'.'.$hash.'.php')))
+				mkdir($tmp,0750,TRUE);
+			$file=$tmp.$fw->SEED.'.'.$hash.'.php';
+			$base=realpath($tmp);
+			if ($base===FALSE || realpath(dirname($file))!==$base)
+				throw new \RuntimeException(
+					'Preview: compiled template path escapes TEMP');
+			if (!is_file($this->file=$file))
 				$fw->write($this->file,$this->build($node));
+			@chmod($this->file,0640);
 			if (isset($_COOKIE[session_name()]) &&
 				!headers_sent() && session_status()!=PHP_SESSION_ACTIVE)
 				session_start();

@@ -193,7 +193,6 @@ class Mapper extends \DB\Cursor {
 				$args=isset($filter[1]) && is_array($filter[1])?
 					$filter[1]:
 					array_slice($filter,1,NULL,TRUE);
-				$args=is_array($args)?$args:[1=>$args];
 				$keys=$vals=[];
 				$tokens=array_slice(
 					token_get_all('<?php '.$this->token($expr)),1);
@@ -383,10 +382,13 @@ class Mapper extends \DB\Cursor {
 			return $this->update();
 		$db=$this->db;
 		$now=microtime(TRUE);
-		while (($id=uniqid('',TRUE)) &&
-			($data=&$db->read($this->file)) && isset($data[$id]) &&
-			!connection_aborted())
-			usleep(mt_rand(0,100));
+		while (TRUE) {
+			$id=uniqid('',TRUE);
+			$data=&$db->read($this->file);
+			if (!$data || !isset($data[$id]) || connection_aborted())
+				break;
+			usleep(random_int(0,100));
+		}
 		$this->id=$id;
 		$pkey=['_id'=>$this->id];
 		if (isset($this->trigger['beforeinsert']) &&
@@ -454,20 +456,8 @@ class Mapper extends \DB\Cursor {
 				[$this,$pkey])===FALSE)
 			return FALSE;
 		$db->write($this->file,$data);
-		if ($filter) {
-			$args=isset($filter[1]) && is_array($filter[1])?
-				$filter[1]:
-				array_slice($filter,1,NULL,TRUE);
-			$args=is_array($args)?$args:[1=>$args];
-			foreach ($args as $key=>$val) {
-				$vals[]=\Base::instance()->
-					stringify(is_array($val)?$val[0]:$val);
-				$keys[]='/'.(is_numeric($key)?'\?':preg_quote($key)).'/';
-			}
-		}
 		$db->jot('('.sprintf('%.1f',1e3*(microtime(TRUE)-$now)).'ms) '.
-			$this->file.' [erase] '.
-			($filter?preg_replace($keys,$vals,$filter[0],1):''));
+			$this->file.' [erase] ');
 		if (!$quick && isset($this->trigger['aftererase']))
 			\Base::instance()->call($this->trigger['aftererase'],
 				[$this,$pkey]);
