@@ -335,16 +335,28 @@ class SQL {
 		//	7: expected field value to be a primary key
 		//	8: field name of auto increment check (optional)
 		//	9: expected field value to be an auto-incremented identifier
+		//	10: field name of generated (computed) column flag (optional)
+		//	11: regex the flag must match for the column to be generated
+		// SQLite >= 3.26 lists generated columns only in table_xinfo
+		// (hidden: 2=virtual, 3=stored, 1=hidden column of a virtual table)
+		$xinfo=preg_match('/sqlite/',$this->engine) &&
+			version_compare($this->version(),'3.26.0','>=');
 		$cmd=[
 			'sqlite2?'=>[
-				'SELECT * FROM pragma_table_info('.$this->quote($table).') JOIN ('.
+				'SELECT * FROM pragma_table_'.($xinfo?'x':'').'info('.
+					$this->quote($table).') JOIN ('.
 					'SELECT sql FROM sqlite_master WHERE (type=\'table\' OR type=\'view\')  AND '.
-					'name='.$this->quote($table).')',
+					'name='.$this->quote($table).')'.
+					($xinfo?' WHERE hidden<>1':''),
 				'name','type','dflt_value','notnull',0,'pk',TRUE,'sql',
-					'/\W(%s)\W+[^,]+?AUTOINCREMENT\W/i'],
+					'/\W(%s)\W+[^,]+?AUTOINCREMENT\W/i',
+				'hidden','/^[23]$/'],
 			'mysql'=>[
 				'SHOW columns FROM `'.$this->dbname.'`.`'.$table.'`',
-				'Field','Type','Default','Null','YES','Key','PRI','Extra','auto_increment'],
+				'Field','Type','Default','Null','YES','Key','PRI','Extra','auto_increment',
+				// VIRTUAL/STORED GENERATED, MariaDB PERSISTENT; not
+				// DEFAULT_GENERATED, which is only an expression default
+				'Extra','/\b(?:VIRTUAL|STORED|PERSISTENT)\b/i'],
 			'mssql|sqlsrv|sybase|dblib|pgsql|odbc'=>[
 				'SELECT '.
 					'C.COLUMN_NAME AS field,'.
@@ -352,9 +364,12 @@ class SQL {
 					'C.COLUMN_DEFAULT AS defval,'.
 					'C.IS_NULLABLE AS nullable,'.
 				($this->engine=='pgsql'
-					?'COALESCE(POSITION(\'nextval\' IN C.COLUMN_DEFAULT),0) AS autoinc,'
+					?'COALESCE(POSITION(\'nextval\' IN C.COLUMN_DEFAULT),0) AS autoinc,'.
+						'C.IS_GENERATED AS genflag,'
 					:'columnproperty(object_id(C.TABLE_NAME),C.COLUMN_NAME,\'IsIdentity\')'
-						.' AS autoinc,').
+						.' AS autoinc,'.
+					'columnproperty(object_id(C.TABLE_NAME),C.COLUMN_NAME,\'IsComputed\')'
+						.' AS genflag,').
 					'T.CONSTRAINT_TYPE AS pkey '.
 				'FROM INFORMATION_SCHEMA.COLUMNS AS C '.
 				'LEFT OUTER JOIN '.
@@ -378,12 +393,14 @@ class SQL {
 					($this->dbname?
 						(' AND C.TABLE_CATALOG='.
 							$this->quote($this->dbname)):''),
-				'field','type','defval','nullable','YES','pkey','PRIMARY KEY','autoinc',1],
+				'field','type','defval','nullable','YES','pkey','PRIMARY KEY','autoinc',1,
+				'genflag','/^(?:ALWAYS|1)$/i'],
 			'oci'=>[
 				'SELECT c.column_name AS field, '.
 					'c.data_type AS type, '.
 					'c.data_default AS defval, '.
 					'c.nullable AS nullable, '.
+					'c.virtual_column AS genflag, '.
 					'(SELECT t.constraint_type '.
 						'FROM all_cons_columns acc '.
 						'LEFT OUTER JOIN all_constraints t '.
@@ -393,7 +410,8 @@ class SQL {
 						'AND constraint_type='.$this->quote('P').') AS pkey '.
 				'FROM all_tab_cols c '.
 				'WHERE c.table_name='.$this->quote($table),
-				'FIELD','TYPE','DEFVAL','NULLABLE','Y','PKEY','P']
+				'FIELD','TYPE','DEFVAL','NULLABLE','Y','PKEY','P',NULL,NULL,
+				'GENFLAG','/^YES$/i']
 		];
 		if (is_string($fields))
 			$fields=\Base::instance()->split($fields);
@@ -427,6 +445,11 @@ class SQL {
 											$row[$val[8]]):
 										($row[$val[8]]==$val[9])
 									) : NULL,
+								// generated/computed column, read-only
+								'generated'=>isset($val[10]) &&
+									isset($row[$val[10]]) &&
+									(bool) preg_match($val[11],
+										(string) $row[$val[10]]),
 							];
 					}
 				if ($fw->CACHE && $ttl)

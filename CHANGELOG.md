@@ -1,5 +1,12 @@
 CHANGELOG
 
+Unreleased
+---
+*	fix, DB\SQL: `schema()` now flags generated/computed columns with `'generated'=>TRUE` (MySQL/MariaDB `VIRTUAL`/`STORED`/`PERSISTENT`, PostgreSQL `is_generated`, SQLite >= 3.26 via `table_xinfo`, MSSQL `IsComputed`, Oracle `virtual_column`); SQLite generated columns are now listed at all
+*	fix, DB\SQL\Mapper: generated columns are never written by `insert()` (including duplicating a loaded record), `update()` or `updateAll()`; `set()`/`copyfrom()` on them is silently ignored, values are still read on load/find; `required()` is FALSE for them; added `generated($field)`
+*	test: shared generated-column suite run on MySQL 9.7, MariaDB 12, PostgreSQL 18, SQLite 3.49 and SQL Server 2022; added `tests/Support/Databases.php` connection helper and `DB_SQLSRV_*`/`DB_OCI_*` env vars
+*	TODO: Oracle generated-column test is in place but has not been run yet; verify in CI
+
 3.9.2.3 (25.04.2026)
 ---
 *	refactor: split `base.php` - extracted `Registry`, `Prefab`, `Cache`, `View`, `Preview`, `ISO` into `base/*.php`; `base.php` reduced from 3 678 to 2 691 lines

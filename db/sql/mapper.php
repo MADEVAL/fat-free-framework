@@ -81,6 +81,15 @@ class Mapper extends \DB\Cursor {
 	}
 
 	/**
+	*	Return TRUE if field is a generated (computed, read-only) column
+	*	@return bool
+	*	@param $key string
+	**/
+	function generated($key) {
+		return !empty($this->fields[$key]['generated']);
+	}
+
+	/**
 	*	Return TRUE if field is defined
 	*	@return bool
 	*	@param $key string
@@ -91,12 +100,17 @@ class Mapper extends \DB\Cursor {
 
 	/**
 	*	Assign value to field
+	*	Generated (computed) columns are read-only: assigning to them is
+	*	silently ignored and the loaded value is kept, so hydration from
+	*	arrays that contain them (copyfrom, form posts) keeps working
 	*	@return scalar
 	*	@param $key string
 	*	@param $val scalar
 	**/
 	function set($key,$val) {
 		if (array_key_exists($key,$this->fields)) {
+			if (!empty($this->fields[$key]['generated']))
+				return $this->fields[$key]['value'];
 			$val=is_null($val) && $this->fields[$key]['nullable']?
 				NULL:$this->db->value($this->fields[$key]['pdo_type'],$val);
 			if ($this->fields[$key]['initial']!==$val ||
@@ -439,7 +453,8 @@ class Mapper extends \DB\Cursor {
 		if ($this->valid())
 			// duplicate record
 			foreach ($this->fields as $key=>&$field) {
-				$field['changed']=true;
+				// generated columns are computed by the database
+				$field['changed']=empty($field['generated']);
 				if ($field['pkey'] && !$inc && ($field['auto_inc'] === TRUE ||
 						($field['auto_inc'] === NULL && !$field['nullable']
 							&& $field['pdo_type']==\PDO::PARAM_INT)
@@ -462,7 +477,8 @@ class Mapper extends \DB\Cursor {
 				$nkeys[$nctr+1]=[$field['value'],$field['pdo_type']];
 				++$nctr;
 			}
-			if ($field['changed'] && $key!=$inc) {
+			if ($field['changed'] && $key!=$inc &&
+				empty($field['generated'])) {
 				$fields.=($actr?',':'').$this->db->quotekey($key);
 				$values.=($actr?',':'').'?';
 				$args[$actr+1]=[$field['value'],$field['pdo_type']];
@@ -526,7 +542,7 @@ class Mapper extends \DB\Cursor {
 				[$this,$pkeys])===FALSE)
 			return $this;
 		foreach ($this->fields as $key=>$field)
-			if ($field['changed']) {
+			if ($field['changed'] && empty($field['generated'])) {
 				$pairs.=($pairs?',':'').$this->db->quotekey($key).'=?';
 				$args[++$ctr]=[$field['value'],$field['pdo_type']];
 			}
@@ -565,7 +581,7 @@ class Mapper extends \DB\Cursor {
 		$ctr=$out=0;
 		$pairs='';
 		foreach ($this->fields as $key=>$field)
-			if ($field['changed']) {
+			if ($field['changed'] && empty($field['generated'])) {
 				$pairs.=($pairs?',':'').$this->db->quotekey($key).'=?';
 				$args[++$ctr]=[$field['value'],$field['pdo_type']];
 			}
@@ -628,7 +644,8 @@ class Mapper extends \DB\Cursor {
 				++$ctr;
 			}
 			$field['value']=NULL;
-			$field['changed']=(bool)$field['default'];
+			$field['changed']=(bool)$field['default'] &&
+				empty($field['generated']);
 			if ($field['pkey'])
 				$field['previous']=NULL;
 			unset($field);
@@ -726,7 +743,8 @@ class Mapper extends \DB\Cursor {
 	**/
 	function required($field) {
 		return isset($this->fields[$field]) &&
-			!$this->fields[$field]['nullable'];
+			!$this->fields[$field]['nullable'] &&
+			empty($this->fields[$field]['generated']);
 	}
 
 	/**
